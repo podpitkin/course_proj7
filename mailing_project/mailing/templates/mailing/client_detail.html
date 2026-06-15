@@ -1,0 +1,26 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}{{ client.full_name }}{% endblock %}
+
+{% block content %}
+<h1>{{ client.full_name }}</h1>
+
+<table class="table">
+    <tr>
+        <th>Email</th>
+        <td>{{ client.email }}</td>
+    </tr>
+    <tr>
+        <th>Ф. И. О.</th>
+        <td>{{ client.full_name }}</td>
+    </tr>
+    <tr>
+        <th>Комментарий</th>
+        <td>{{ client.comment }}</td>
+    </tr>
+</table>
+
+<a href="{% url 'mailing:client_update' client.pk %}" class="btn btn-primary">Редактировать</a>
+<a href="{% url 'mailing:client_delete' client.pk %}" class="btn btn-danger">Удалить</a>
+<a href="{% url 'mailing:client_list' %}" class="btn btn-secondary">Назад к списку</a>
+{% endblock %}

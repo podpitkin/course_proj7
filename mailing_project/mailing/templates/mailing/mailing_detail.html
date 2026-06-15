@@ -1,0 +1,53 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}Рассылка: {{ mailing.message.subject }}{% endblock %}
+
+{% block content %}
+<h1>Рассылка: {{ mailing.message.subject }}</h1>
+
+<table class="table">
+    <tr>
+        <th>Статус</th>
+        <td>
+            {% if mailing.status == 'Создана' %}
+                <span class="badge bg-secondary">{{ mailing.status }}</span>
+            {% elif mailing.status == 'Запущена' %}
+                <span class="badge bg-success">{{ mailing.status }}</span>
+            {% elif mailing.status == 'Завершена' %}
+                <span class="badge bg-info">{{ mailing.status }}</span>
+            {% endif %}
+        </td>
+    </tr>
+    <tr>
+        <th>Дата и время начала</th>
+        <td>{{ mailing.start_time|date:"d.m.Y H:i" }}</td>
+    </tr>
+    <tr>
+        <th>Дата и время окончания</th>
+        <td>{{ mailing.end_time|date:"d.m.Y H:i" }}</td>
+    </tr>
+    <tr>
+        <th>Сообщение</th>
+        <td>
+            <strong>{{ mailing.message.subject }}</strong>
+            <p class="mt-2">{{ mailing.message.body|linebreaks }}</p>
+        </td>
+    </tr>
+    <tr>
+        <th>Получатели ({{ mailing.recipients.count }})</th>
+        <td>
+            <ul>
+                {% for recipient in mailing.recipients.all %}
+                <li>{{ recipient.full_name }} ({{ recipient.email }})</li>
+                {% empty %}
+                <li>Нет получателей</li>
+                {% endfor %}
+            </ul>
+        </td>
+    </tr>
+</table>
+
+<a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-warning">Редактировать</a>
+<a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
+<a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">Назад к списку</a>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}{{ message.subject }}{% endblock %}
+
+{% block content %}
+<h1>{{ message.subject }}</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Тело письма</h5>
+        <p class="card-text">{{ message.body|linebreaks }}</p>
+    </div>
+</div>
+
+<a href="{% url 'mailing:message_update' message.pk %}" class="btn btn-PRIMARY">Редактировать</a>
+<a href="{% url 'mailing:message_delete' message.pk %}" class="btn btn-danger">Удалить</a>
+<a href="{% url 'mailing:message_list' %}" class="btn btn-secondary">Назад к списку</a>
+{% endblock %}
