@@ -3,7 +3,7 @@
 {% block title %}{% if form.instance.pk %}Редактировать сообщение{% else %}Добавить сообщение{% endif %}{% endblock %}
 
 {% block content %}
-<h1>{% if form.instance.pk %}Редактировать сообщение{% else %}Добавить сообщение{% endif %}</h1>
+<h3>{% if form.instance.pk %}Редактировать сообщение{% else %}Добавить сообщение{% endif %}</h3>
 
 <form method="post">
     {% csrf_token %}

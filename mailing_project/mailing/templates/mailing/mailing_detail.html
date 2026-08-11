@@ -3,7 +3,7 @@
 {% block title %}Рассылка: {{ mailing.message.subject }}{% endblock %}
 
 {% block content %}
-<h1>Рассылка: {{ mailing.message.subject }}</h1>
+<h3>Рассылка: {{ mailing.message.subject }}</h3>
 
 <table class="table">
     <tr>
@@ -15,6 +15,8 @@
                 <span class="badge bg-success">{{ mailing.status }}</span>
             {% elif mailing.status == 'Завершена' %}
                 <span class="badge bg-info">{{ mailing.status }}</span>
+            {% elif mailing.status == 'Отключена' %}
+                <span class="badge bg-danger">{{ mailing.status }}</span>
             {% endif %}
         </td>
     </tr>
@@ -47,7 +49,11 @@
     </tr>
 </table>
 
+{% if user == mailing.owner %}
 <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-warning">Редактировать</a>
 <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
+{% elif is_manager %}
+<a href="{% url 'mailing:mailing_disable' mailing.pk %}" class="btn btn-warning">Отключить</a>
+{% endif %}
 <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">Назад к списку</a>
 {% endblock %}
