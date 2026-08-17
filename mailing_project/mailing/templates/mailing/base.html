@@ -16,21 +16,21 @@
             <a class="btn btn-primary" href="{% url 'mailing:mailing_list' %}">Рассылки</a>
             <a class="btn btn-primary" href="{% url 'mailing:statistics' %}">Статистика</a>
             {% if is_manager %}
-            <a class="btn btn-primary" href="{% url 'mailing:user_list' %}">Пользователи</a>
+            <a class="btn btn-primary" href="{% url 'users:user_list' %}">Пользователи</a>
             {% endif %}
             {% if user.is_authenticated %}
             <li class="btn-group">
                 <span class="btn btn-success">{{ user.username }}</span>
             </li>
             <li class="btn-group">
-                <a class="btn btn-secondary" href="{% url 'mailing:logout' %}">Выход</a>
+                <a class="btn btn-secondary" href="{% url 'users:logout' %}">Выход</a>
             </li>
             {% else %}
             <li class="btn-group">
-                <a class="btn btn-secondary" href="{% url 'mailing:login' %}">Вход</a>
+                <a class="btn btn-secondary" href="{% url 'users:login' %}">Вход</a>
             </li>
             <li class="btn-group">
-                <a class="btn btn-secondary" href="{% url 'mailing:register' %}">Регистрация</a>
+                <a class="btn btn-secondary" href="{% url 'users:register' %}">Регистрация</a>
             </li>
             {% endif %}
         </div>

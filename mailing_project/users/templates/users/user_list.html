@@ -5,22 +5,12 @@
 {% block content %}
 <h3>Пользователи сервиса</h3>
 
-{% if messages %}
-<div class="mb-3">
-    {% for message in messages %}
-    <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% else %}success{% endif %}">
-        {{ message }}
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
-
+{% if users %}
 <table class="table table-striped mt-3">
     <thead>
         <tr>
             <th>Имя пользователя</th>
             <th>Email</th>
-            <th>Email подтверждён</th>
             <th>Активен</th>
             <th>Действия</th>
         </tr>
@@ -31,13 +21,6 @@
             <td>{{ u.username }}</td>
             <td>{{ u.email }}</td>
             <td>
-                {% if u.profile.email_confirmed %}
-                    <span class="badge bg-success">Да</span>
-                {% else %}
-                    <span class="badge bg-secondary">Нет</span>
-                {% endif %}
-            </td>
-            <td>
                 {% if u.is_active %}
                     <span class="badge bg-success">Активен</span>
                 {% else %}
@@ -45,8 +28,8 @@
                 {% endif %}
             </td>
             <td>
-                {% if u != request.user %}
-                <a href="{% url 'mailing:user_block' u.pk %}" class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                {% if u != user %}
+                <a href="{% url 'users:user_block' u.pk %}" class="btn btn-sm btn-warning">
                     {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
                 </a>
                 {% else %}
@@ -57,5 +40,7 @@
         {% endfor %}
     </tbody>
 </table>
-<a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">Назад</a>
+{% else %}
+<p>Пользователей пока нет.</p>
+{% endif %}
 {% endblock %}
