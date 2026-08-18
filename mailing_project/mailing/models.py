@@ -129,7 +129,6 @@ class MailingAttempt(models.Model):
         (STATUS_SUCCESS, 'Успешно'),
         (STATUS_FAILED, 'Не успешно'),
     ]
-
     attempt_time = models.DateTimeField(auto_now_add=True, verbose_name='Дата и время попытки')
     status = models.CharField(
         max_length=20,
