@@ -1,12 +1,21 @@
 from django.db import models
 from django.utils import timezone
+from django.conf import settings
 
 
 class Client(models.Model):
-    """Модель «Получатель рассылки»"""
+    """ Модель получатель рассылки """
     email = models.EmailField(unique=True, verbose_name='Email')
     full_name = models.CharField(max_length=255, verbose_name='Ф. И. О.')
     comment = models.TextField(blank=True, verbose_name='Комментарий')
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='clients',
+        null=True,
+        blank=True,
+        verbose_name='Владелец',
+    )
 
     class Meta:
         verbose_name = 'Получатель рассылки'
@@ -17,9 +26,17 @@ class Client(models.Model):
 
 
 class Message(models.Model):
-    """Модель «Сообщение»"""
+    """Модель сообщение """
     subject = models.CharField(max_length=255, verbose_name='Тема письма')
     body = models.TextField(verbose_name='Тело письма')
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='messages',
+        null=True,
+        blank=True,
+        verbose_name='Владелец',
+    )
 
     class Meta:
         verbose_name = 'Сообщение'
@@ -30,16 +47,18 @@ class Message(models.Model):
 
 
 class Mailing(models.Model):
-    """Модель «Рассылка»"""
+    """Модель рассылка """
 
     STATUS_CREATED = 'Создана'
     STATUS_STARTED = 'Запущена'
     STATUS_COMPLETED = 'Завершена'
+    STATUS_DISABLED = 'Отключена'
 
     STATUS_CHOICES = [
         (STATUS_CREATED, 'Создана'),
         (STATUS_STARTED, 'Запущена'),
         (STATUS_COMPLETED, 'Завершена'),
+        (STATUS_DISABLED, 'Отключена'),
     ]
 
     start_time = models.DateTimeField(verbose_name='Дата и время начала отправки')
@@ -61,6 +80,14 @@ class Mailing(models.Model):
         related_name='mailings',
         verbose_name='Получатели',
     )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='mailings',
+        null=True,
+        blank=True,
+        verbose_name='Владелец',
+    )
 
     class Meta:
         verbose_name = 'Рассылка'
@@ -70,7 +97,9 @@ class Mailing(models.Model):
         return f'Рассылка "{self.message.subject}" от {self.start_time.strftime("%d.%m.%Y %H:%M")}'
 
     def update_status(self):
-        """Обновляет статус рассылки на основе текущего времени."""
+        """ Обновляет статус рассылки на основе текущего времени """
+        if self.status == self.STATUS_DISABLED:
+            return
         now = timezone.now()
         new_status = self.status
 
@@ -84,3 +113,44 @@ class Mailing(models.Model):
         if new_status != self.status:
             self.status = new_status
             self.save(update_fields=['status'])
+
+    def disable(self):
+        """ Отключает рассылку, используется менеджером """
+        self.status = self.STATUS_DISABLED
+        self.save(update_fields=['status'])
+
+class MailingAttempt(models.Model):
+    """ Модель  Попытка рассылки """
+
+    STATUS_SUCCESS = 'Успешно'
+    STATUS_FAILED = 'Не успешно'
+
+    STATUS_CHOICES = [
+        (STATUS_SUCCESS, 'Успешно'),
+        (STATUS_FAILED, 'Не успешно'),
+    ]
+    attempt_time = models.DateTimeField(auto_now_add=True, verbose_name='Дата и время попытки')
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        verbose_name='Статус',
+    )
+    server_response = models.TextField(verbose_name='Ответ почтового сервера')
+    count_sent = models.IntegerField(
+        default=0,
+        verbose_name='Количество отправленных сообщений',
+    )
+    mailing = models.ForeignKey(
+        Mailing,
+        on_delete=models.CASCADE,
+        related_name='attempts',
+        verbose_name='Рассылка',
+    )
+
+    class Meta:
+        verbose_name = 'Попытка рассылки'
+        verbose_name_plural = 'Попытки рассылки'
+        ordering = ['-attempt_time']
+
+    def __str__(self):
+        return f'Попытка {self.attempt_time} - {self.status}'

@@ -1,0 +1,72 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<h3>Статистика и отчёты</h3>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Всего рассылок</h5>
+                <p class="card-text display-6">{{ total_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Успешных попыток</h5>
+                <p class="card-text display-6">{{ successful_attempts }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Неуспешных попыток</h5>
+                <p class="card-text display-6">{{ failed_attempts }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Отправлено сообщений</h5>
+                <p class="card-text display-6">{{ total_messages_sent }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mt-5">Статистика по рассылкам</h3>
+{% if mailing_stats %}
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Рассылка</th>
+            <th>Всего попыток</th>
+            <th>Успешно</th>
+            <th>Не успешно</th>
+            <th>Отправлено</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stat in mailing_stats %}
+        <tr>
+            <td>{{ stat.mailing.message.subject }}</td>
+            <td>{{ stat.total_attempts }}</td>
+            <td class="text-success">{{ stat.successful }}</td>
+            <td class="text-danger">{{ stat.failed }}</td>
+            <td>{{ stat.sent_count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Попыток рассылок пока нет.</p>
+{% endif %}
+
+<a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">Назад к рассылкам</a>
+{% endblock %}

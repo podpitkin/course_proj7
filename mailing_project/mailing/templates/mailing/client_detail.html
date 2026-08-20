@@ -3,7 +3,7 @@
 {% block title %}{{ client.full_name }}{% endblock %}
 
 {% block content %}
-<h1>{{ client.full_name }}</h1>
+<h3>{{ client.full_name }}</h3>
 
 <table class="table">
     <tr>
@@ -20,7 +20,9 @@
     </tr>
 </table>
 
+{% if user == client.owner %}
 <a href="{% url 'mailing:client_update' client.pk %}" class="btn btn-primary">Редактировать</a>
 <a href="{% url 'mailing:client_delete' client.pk %}" class="btn btn-danger">Удалить</a>
+{% endif %}
 <a href="{% url 'mailing:client_list' %}" class="btn btn-secondary">Назад к списку</a>
 {% endblock %}
